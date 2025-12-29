@@ -26,7 +26,7 @@ public static class ConsoleUI
     /// </summary>
     public static void Info(string message)
     {
-        AnsiConsole.MarkupLine($"[blue][[INFO]][/] {Markup.Escape(message)}");
+        AnsiConsole.MarkupLine($"[blue]{Markup.Escape("[INFO]")}[/] {Markup.Escape(message)}");
     }
 
     /// <summary>
@@ -34,7 +34,7 @@ public static class ConsoleUI
     /// </summary>
     public static void Success(string message)
     {
-        AnsiConsole.MarkupLine($"[green][[SUCCESS]][/] {Markup.Escape(message)}");
+        AnsiConsole.MarkupLine($"[green]{Markup.Escape("[SUCCESS]")}[/] {Markup.Escape(message)}");
     }
 
     /// <summary>
@@ -42,7 +42,7 @@ public static class ConsoleUI
     /// </summary>
     public static void Warning(string message)
     {
-        AnsiConsole.MarkupLine($"[yellow][[WARN]][/] {Markup.Escape(message)}");
+        AnsiConsole.MarkupLine($"[yellow]{Markup.Escape("[WARN]")}[/] {Markup.Escape(message)}");
     }
 
     /// <summary>
@@ -50,7 +50,7 @@ public static class ConsoleUI
     /// </summary>
     public static void Error(string message)
     {
-        AnsiConsole.MarkupLine($"[red][[ERROR]][/] {Markup.Escape(message)}");
+        AnsiConsole.MarkupLine($"[red]{Markup.Escape("[ERROR]")}[/] {Markup.Escape(message)}");
     }
 
     /// <summary>
@@ -94,16 +94,16 @@ public static class ConsoleUI
 
         if (tracks.Count == 1)
         {
-            Info($"Using only available track: {tracks[0].DisplayName}");
+            Info($"Using only available track: {Markup.Escape(tracks[0].DisplayName)}");
             return tracks[0];
         }
 
         var selection = AnsiConsole.Prompt(
             new SelectionPrompt<SubtitleTrack>()
-                .Title(prompt)
+                .Title(Markup.Escape(prompt))
                 .PageSize(10)
                 .AddChoices(tracks)
-                .UseConverter(t => t.DisplayName));
+                .UseConverter(t => Markup.Escape(t.DisplayName)));
 
         return selection;
     }
@@ -211,7 +211,7 @@ public static class ConsoleUI
     /// </summary>
     public static void WaitForKey(string message = "Press any key to continue...")
     {
-        AnsiConsole.MarkupLine($"[dim]{message}[/]");
+        AnsiConsole.MarkupLine($"[dim]{Markup.Escape(message)}[/]");
         Console.ReadKey(true);
     }
 
@@ -226,7 +226,7 @@ public static class ConsoleUI
         }
         else
         {
-            AnsiConsole.Write(new Rule(title).RuleStyle("blue"));
+            AnsiConsole.Write(new Rule(Markup.Escape(title)).RuleStyle("blue"));
         }
     }
 }

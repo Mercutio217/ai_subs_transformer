@@ -113,13 +113,13 @@ public class ConfigCommand : Command<ConfigCommand.Settings>
                     .Title("Select an option to configure:")
                     .PageSize(10)
                     .AddChoices(
-                        $"1. Default Source Language: [{config.Settings.DefaultLanguage}]",
-                        $"2. Target Language: [{config.Settings.TargetLanguage}]",
-                        $"3. Translation Mode: [{config.Settings.TranslationMode}]",
-                        $"4. DeepL API Key: [{(string.IsNullOrEmpty(config.Settings.DeepLApiKey) ? "Not Set" : "********")}]",
-                        $"5. Local LLM Endpoint: [{config.Settings.LocalLlmEndpoint}]",
-                        $"6. Local LLM Model: [{config.Settings.LocalLlmModel}]",
-                        $"7. MKVToolNix Path: [{config.Settings.MkvToolNixPath ?? "Auto-detect"}]",
+                        $"1. Default Source Language: {Markup.Escape($"[{config.Settings.DefaultLanguage}]")}",
+                        $"2. Target Language: {Markup.Escape($"[{config.Settings.TargetLanguage}]")}",
+                        $"3. Translation Mode: {Markup.Escape($"[{config.Settings.TranslationMode}]")}",
+                        $"4. DeepL API Key: {Markup.Escape($"[{(string.IsNullOrEmpty(config.Settings.DeepLApiKey) ? "Not Set" : "********")}]")}",
+                        $"5. Local LLM Endpoint: {Markup.Escape($"[{config.Settings.LocalLlmEndpoint}]")}",
+                        $"6. Local LLM Model: {Markup.Escape($"[{config.Settings.LocalLlmModel}]")}",
+                        $"7. MKVToolNix Path: {Markup.Escape($"[{config.Settings.MkvToolNixPath ?? "Auto-detect"}]")}",
                         "8. Test Configuration",
                         "9. Save & Exit",
                         "0. Exit without saving"));

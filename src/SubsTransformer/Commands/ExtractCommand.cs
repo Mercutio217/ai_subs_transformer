@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Spectre.Console;
 using Spectre.Console.Cli;
 using SubsTransformer.Configuration;
 using SubsTransformer.Services;
@@ -64,7 +65,7 @@ public class ExtractCommand : AsyncCommand<ExtractCommand.Settings>
             }
 
             // Get media info
-            ConsoleUI.Info($"Analyzing: {Path.GetFileName(settings.FilePath)}");
+            ConsoleUI.Info($"Analyzing: {Markup.Escape(Path.GetFileName(settings.FilePath))}");
 
             var mediaInfo = await ConsoleUI.WithStatusAsync("Scanning media file...", async ctx =>
             {
@@ -95,7 +96,7 @@ public class ExtractCommand : AsyncCommand<ExtractCommand.Settings>
             }
 
             // Extract track
-            ConsoleUI.Info($"Extracting track {selectedTrack.TrackId}: {selectedTrack.DisplayName}");
+            ConsoleUI.Info($"Extracting track {selectedTrack.TrackId}: {Markup.Escape(selectedTrack.DisplayName)}");
 
             var outputPath = await ConsoleUI.WithStatusAsync("Extracting subtitles...", async ctx =>
             {
