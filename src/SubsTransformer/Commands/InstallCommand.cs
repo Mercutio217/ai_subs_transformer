@@ -200,7 +200,7 @@ public class InstallCommand : Command<InstallCommand.Settings>
         key?.SetValue("Icon", $"\"{exePath}\",0");
 
         using var commandKey = Registry.CurrentUser.CreateSubKey($@"{keyPath}\command");
-        commandKey?.SetValue("", $"\"{exePath}\" context \"%1\"");
+        commandKey?.SetValue("", $"\"{exePath}\" context \"%*\"");
     }
 
     private static bool UnregisterContextMenu(string extension)

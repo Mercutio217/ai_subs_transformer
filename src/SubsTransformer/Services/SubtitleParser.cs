@@ -33,12 +33,59 @@ public partial class SubtitleParser
             _ => SubtitleFormat.Unknown
         };
 
+        // If format is unknown, try to detect it from content
+        if (format == SubtitleFormat.Unknown)
+        {
+            format = DetectFormatFromContent(filePath);
+        }
+        // For SRT files, also check content to see if it's actually ASS format
+        else if (format == SubtitleFormat.Srt)
+        {
+            var detectedFormat = DetectFormatFromContent(filePath);
+            if (detectedFormat == SubtitleFormat.Ass)
+            {
+                format = SubtitleFormat.Ass;
+            }
+        }
+
         return format switch
         {
             SubtitleFormat.Srt => ParseSrt(filePath),
             SubtitleFormat.Ass => ParseAss(filePath),
             _ => throw new NotSupportedException($"Unsupported subtitle format: {extension}")
         };
+    }
+
+    /// <summary>
+    /// Detects the subtitle format by examining file content
+    /// </summary>
+    private SubtitleFormat DetectFormatFromContent(string filePath)
+    {
+        try
+        {
+            var content = File.ReadAllText(filePath, DetectEncoding(filePath));
+            
+            // Check for ASS/SSA markers
+            if (content.Contains("[Script Info]", StringComparison.OrdinalIgnoreCase) ||
+                content.Contains("[V4+ Styles]", StringComparison.OrdinalIgnoreCase) ||
+                content.Contains("[V4 Styles]", StringComparison.OrdinalIgnoreCase) ||
+                content.Contains("[Events]", StringComparison.OrdinalIgnoreCase))
+            {
+                return SubtitleFormat.Ass;
+            }
+
+            // Check for SRT markers
+            if (content.Contains("-->"))
+            {
+                return SubtitleFormat.Srt;
+            }
+
+            return SubtitleFormat.Unknown;
+        }
+        catch
+        {
+            return SubtitleFormat.Unknown;
+        }
     }
 
     /// <summary>
