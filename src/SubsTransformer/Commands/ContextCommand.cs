@@ -422,7 +422,7 @@ public class ContextCommand : AsyncCommand<ContextCommand.Settings>
             catch (Exception ex)
             {
                 ConsoleUI.Warning($"Could not rename/cleanup files: {ex.Message}");
-                LoggingService.Warning("File rename/cleanup failed", ex);
+                LoggingService.Error("File rename/cleanup failed", ex);
             }
         }
         

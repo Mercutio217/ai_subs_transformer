@@ -47,6 +47,12 @@ class Program
                 config.AddCommand<ContextCommand>("context")
                     .WithDescription("Context menu handler (internal use)")
                     .IsHidden();
+
+                config.AddCommand<ExtractTranslateCommand>("extrans")
+                    .WithDescription("Extract and translate subtitles from MKV files")
+                    .WithExample("extrans", "movie.mkv")
+                    .WithExample("extrans", "movie.mkv", "--lang", "en", "--target", "pl")
+                    .WithExample("extrans", "movie.mkv", "--track", "2", "--mode", "deepl");
             });
 
             return app.Run(args);
