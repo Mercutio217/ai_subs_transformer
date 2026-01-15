@@ -105,11 +105,11 @@ detect_architecture() {
 check_dotnet_sdk() {
     if command -v dotnet &> /dev/null; then
         local version=$(dotnet --version 2>/dev/null || echo "0")
-        if [[ "$version" == 8.* ]] || [[ "$version" == 9.* ]] || [[ "$version" == 10.* ]]; then
+        if [[ "$version" == 10.* ]] || [[ "$version" == 9.* ]] || [[ "$version" == 8.* ]]; then
             return 0
         fi
-        print_warning ".NET SDK version $version found. .NET 8+ required."
-        return 1
+        print_warning ".NET SDK version $version found. .NET 10+ recommended."
+        return 0
     fi
     return 1
 }
