@@ -66,6 +66,7 @@ public class InstallCommand : Command<InstallCommand.Settings>
         }
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static int CheckInstallation()
     {
         ConsoleUI.Rule("Installation Status");
@@ -108,6 +109,7 @@ public class InstallCommand : Command<InstallCommand.Settings>
         return 0;
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static int InstallContextMenu()
     {
         ConsoleUI.ShowHeader();
@@ -170,6 +172,7 @@ public class InstallCommand : Command<InstallCommand.Settings>
         return 0;
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static int UninstallContextMenu()
     {
         ConsoleUI.Rule("Uninstalling Context Menu");
@@ -191,6 +194,7 @@ public class InstallCommand : Command<InstallCommand.Settings>
         return 0;
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static void RegisterContextMenu(string extension, string exePath)
     {
         var keyPath = $@"{RegistryKeyBase}\{extension}\shell\{SubMenuName}";
@@ -203,6 +207,7 @@ public class InstallCommand : Command<InstallCommand.Settings>
         commandKey?.SetValue("", $"\"{exePath}\" context \"%1\"");
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static bool UnregisterContextMenu(string extension)
     {
         var keyPath = $@"{RegistryKeyBase}\{extension}\shell\{SubMenuName}";
@@ -218,6 +223,7 @@ public class InstallCommand : Command<InstallCommand.Settings>
         }
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static bool IsRegistered(string extension)
     {
         var keyPath = $@"{RegistryKeyBase}\{extension}\shell\{SubMenuName}";
@@ -250,6 +256,10 @@ public class InstallCommand : Command<InstallCommand.Settings>
 
     private static string GetExecutablePath()
     {
-        return Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "sbtransformer.exe");
+        if (Environment.ProcessPath != null)
+            return Environment.ProcessPath;
+
+        var exeName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "sbtransformer.exe" : "sbtransformer";
+        return Path.Combine(AppContext.BaseDirectory, exeName);
     }
 }
