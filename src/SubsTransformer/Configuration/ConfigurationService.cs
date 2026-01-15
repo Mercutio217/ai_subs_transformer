@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -21,16 +22,27 @@ public class ConfigurationService
 
     public ConfigurationService()
     {
-        // First check user's AppData folder, then fall back to executable directory
-        var appDataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "SubsTransformer",
-            "appsettings.json");
+        // Determine config directory based on OS
+        string configDir;
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            configDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "SubsTransformer");
+        }
+        else
+        {
+            // Linux/macOS: use ~/.config/SubsTransformer
+            var configHome = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME")
+                ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+            configDir = Path.Combine(configHome, "SubsTransformer");
+        }
 
+        var appDataPath = Path.Combine(configDir, "appsettings.json");
         var exeDirectory = AppContext.BaseDirectory;
         var localPath = Path.Combine(exeDirectory, "appsettings.json");
 
-        // Prefer AppData config if it exists, otherwise use local
+        // Prefer config directory if it exists, otherwise use local
         if (File.Exists(appDataPath))
         {
             _configPath = appDataPath;
@@ -41,7 +53,7 @@ public class ConfigurationService
         }
         else
         {
-            // Default to AppData for new installations
+            // Default to config directory for new installations
             _configPath = appDataPath;
         }
 
@@ -132,18 +144,31 @@ public class ConfigurationService
     /// </summary>
     public static string? FindMkvToolNix()
     {
-        var commonPaths = new[]
-        {
-            @"C:\Program Files\MKVToolNix\mkvextract.exe",
-            @"C:\Program Files (x86)\MKVToolNix\mkvextract.exe",
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "MKVToolNix", "mkvextract.exe")
-        };
+        var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+        var exeName = isWindows ? "mkvextract.exe" : "mkvextract";
 
-        foreach (var path in commonPaths)
+        // Platform-specific common paths
+        var commonPaths = isWindows
+            ? new[]
+            {
+                @"C:\Program Files\MKVToolNix",
+                @"C:\Program Files (x86)\MKVToolNix",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "MKVToolNix")
+            }
+            : new[]
+            {
+                "/usr/bin",
+                "/usr/local/bin",
+                "/opt/mkvtoolnix",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin")
+            };
+
+        foreach (var dir in commonPaths)
         {
+            var path = Path.Combine(dir, exeName);
             if (File.Exists(path))
             {
-                return Path.GetDirectoryName(path);
+                return dir;
             }
         }
 
@@ -151,7 +176,8 @@ public class ConfigurationService
         var pathEnv = Environment.GetEnvironmentVariable("PATH") ?? "";
         foreach (var dir in pathEnv.Split(Path.PathSeparator))
         {
-            var mkvextractPath = Path.Combine(dir, "mkvextract.exe");
+            if (string.IsNullOrWhiteSpace(dir)) continue;
+            var mkvextractPath = Path.Combine(dir, exeName);
             if (File.Exists(mkvextractPath))
             {
                 return dir;
@@ -166,18 +192,31 @@ public class ConfigurationService
     /// </summary>
     public static string? FindFfmpeg()
     {
-        var commonPaths = new[]
-        {
-            @"C:\ffmpeg\bin\ffmpeg.exe",
-            @"C:\Program Files\ffmpeg\bin\ffmpeg.exe",
-            @"C:\Program Files (x86)\ffmpeg\bin\ffmpeg.exe"
-        };
+        var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+        var exeName = isWindows ? "ffmpeg.exe" : "ffmpeg";
 
-        foreach (var path in commonPaths)
+        // Platform-specific common paths
+        var commonPaths = isWindows
+            ? new[]
+            {
+                @"C:\ffmpeg\bin",
+                @"C:\Program Files\ffmpeg\bin",
+                @"C:\Program Files (x86)\ffmpeg\bin"
+            }
+            : new[]
+            {
+                "/usr/bin",
+                "/usr/local/bin",
+                "/opt/ffmpeg/bin",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin")
+            };
+
+        foreach (var dir in commonPaths)
         {
+            var path = Path.Combine(dir, exeName);
             if (File.Exists(path))
             {
-                return Path.GetDirectoryName(path);
+                return dir;
             }
         }
 
@@ -185,7 +224,8 @@ public class ConfigurationService
         var pathEnv = Environment.GetEnvironmentVariable("PATH") ?? "";
         foreach (var dir in pathEnv.Split(Path.PathSeparator))
         {
-            var ffmpegPath = Path.Combine(dir, "ffmpeg.exe");
+            if (string.IsNullOrWhiteSpace(dir)) continue;
+            var ffmpegPath = Path.Combine(dir, exeName);
             if (File.Exists(ffmpegPath))
             {
                 return dir;

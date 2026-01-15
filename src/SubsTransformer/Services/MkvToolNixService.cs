@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using SubsTransformer.Configuration;
@@ -35,8 +36,11 @@ public partial class MkvToolNixService
 
         if (!string.IsNullOrEmpty(basePath))
         {
-            _mkvmergePath = Path.Combine(basePath, "mkvmerge.exe");
-            _mkvextractPath = Path.Combine(basePath, "mkvextract.exe");
+            var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+            var ext = isWindows ? ".exe" : "";
+
+            _mkvmergePath = Path.Combine(basePath, $"mkvmerge{ext}");
+            _mkvextractPath = Path.Combine(basePath, $"mkvextract{ext}");
 
             if (!File.Exists(_mkvmergePath))
                 _mkvmergePath = null;

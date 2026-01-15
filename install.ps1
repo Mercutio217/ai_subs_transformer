@@ -87,10 +87,10 @@ function Write-Error {
 function Test-DotNetSdk {
     try {
         $version = dotnet --version 2>$null
-        if ($version -match "^10\.") {
+        if ($version -match "^(8|9|10)\.") {
             return $true
         }
-        Write-Warning ".NET 10 SDK not found. Found version: $version"
+        Write-Warning ".NET 8+ SDK not found. Found version: $version"
         return $false
     } catch {
         return $false
@@ -106,8 +106,8 @@ function Build-Application {
     }
 
     if (-not (Test-DotNetSdk)) {
-        Write-Error ".NET 10 SDK is required to build from source."
-        Write-Info "Download from: https://dotnet.microsoft.com/download/dotnet/10.0"
+        Write-Error ".NET 8+ SDK is required to build from source."
+        Write-Info "Download from: https://dotnet.microsoft.com/download/dotnet/8.0"
         exit 1
     }
 
